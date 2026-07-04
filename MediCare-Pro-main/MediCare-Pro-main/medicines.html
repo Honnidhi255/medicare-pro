@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Medicines - MedTrack Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">💊 MedTrack Pro</div>
+            <div class="logo-subtitle">v1.0</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">📊</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="medicines.html" class="nav-link active">
+                    <span class="nav-icon">💊</span>
+                    My Medicines
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reminders.html" class="nav-link">
+                    <span class="nav-icon">⏰</span>
+                    Reminders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="history.html" class="nav-link">
+                    <span class="nav-icon">📋</span>
+                    History
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span class="nav-icon">📈</span>
+                    Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="profile.html" class="nav-link">
+                    <span class="nav-icon">👤</span>
+                    Health Profile
+                </a>
+            </li>
+        </ul>
+        <div class="user-profile sidebar-relative">
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <div class="user-details">
+                    <h5>John Doe</h5>
+                    <p>john@example.com</p>
+                </div>
+            </div>
+            <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <div class="breadcrumb"><strong>My Medicines</strong> / All Medicines</div>
+            </div>
+            <div class="header-right">
+                <input type="text" class="search-box" id="searchBox" placeholder="Search medicines...">
+                <div class="header-icons">
+                    <button class="icon-btn">🔔</button>
+                    <button class="icon-btn" onclick="alert('Settings clicked')">⚙️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            <div class="page-header">
+                <h1>My Medicines 💊</h1>
+                <p>Manage all your medications in one place</p>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">💊</div>
+                    <div class="stat-label">Total Medicines</div>
+                    <div class="stat-value" id="statTotal">-</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-label">In Stock</div>
+                    <div class="stat-value" id="statInStock">-</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">⏸️</div>
+                    <div class="stat-label">Out of Stock</div>
+                    <div class="stat-value" id="statOutOfStock">-</div>
+                </div>
+            </div>
+
+            <!-- MEDICINES TABLE -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h2 class="table-title">Medicine Inventory</h2>
+                    <div class="table-actions">
+                        <button class="btn-secondary" id="filterAllBtn" onclick="setFilter('all')">All</button>
+                        <button class="btn-secondary" id="filterInStockBtn" onclick="setFilter('instock')">In Stock</button>
+                        <a href="add-medicine.html" class="btn-success">+ Add Medicine</a>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Dosage</th>
+                        <th>Type</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody id="medicinesTableBody">
+                    <tr><td colspan="6">Loading your medicines...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    let allMedicines = [];
+    let currentFilter = "all";
+
+    function statusBadge(medicine) {
+        if (medicine.stockQuantity <= 0) {
+            return '<span class="status-badge status-missed">⏹️ Out of Stock</span>';
+        }
+        if (medicine.stockQuantity <= medicine.lowStockAlert) {
+            return '<span class="status-badge status-pending">⚠️ Low Stock</span>';
+        }
+        return '<span class="status-badge status-active">✓ Active</span>';
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById("medicinesTableBody");
+
+        let filtered = allMedicines;
+        if (currentFilter === "instock") {
+            filtered = allMedicines.filter(m => m.stockQuantity > 0);
+        }
+
+        const searchTerm = document.getElementById("searchBox").value.trim().toLowerCase();
+        if (searchTerm) {
+            filtered = filtered.filter(m => m.name.toLowerCase().includes(searchTerm));
+        }
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6">No medicines found. <a href="add-medicine.html">Add one</a>?</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(m => `
+                <tr>
+                    <td><strong>${m.name}</strong></td>
+                    <td>${m.dosage}</td>
+                    <td>${m.type}</td>
+                    <td>${m.stockQuantity} unit(s)</td>
+                    <td>${statusBadge(m)}</td>
+                    <td>
+                        <button class="btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="location.href='manage.html?id=${m.id}'">Edit</button>
+                        <button class="btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="handleDelete('${m.id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join("");
+    }
+
+    function renderStats() {
+        document.getElementById("statTotal").textContent = allMedicines.length;
+        document.getElementById("statInStock").textContent = allMedicines.filter(m => m.stockQuantity > 0).length;
+        document.getElementById("statOutOfStock").textContent = allMedicines.filter(m => m.stockQuantity <= 0).length;
+    }
+
+    function setFilter(filter) {
+        currentFilter = filter;
+        document.getElementById("filterAllBtn").classList.toggle("active", filter === "all");
+        document.getElementById("filterInStockBtn").classList.toggle("active", filter === "instock");
+        renderTable();
+    }
+
+    async function handleDelete(id) {
+        const ok = await deleteMedicine(id);
+        if (ok) {
+            await loadMedicines();
+        }
+    }
+
+    async function loadMedicines() {
+        allMedicines = await getMedicines();
+        renderStats();
+        renderTable();
+    }
+
+    document.getElementById("searchBox").addEventListener("input", renderTable);
+
+    (async function init() {
+        await checkAuth();
+        loadMedicines();
+    })();
+</script>
+</body>
+</html>

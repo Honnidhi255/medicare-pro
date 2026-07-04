@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - MedTrack Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">💊 MedTrack Pro</div>
+            <div class="logo-subtitle">v1.0</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">📊</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="medicines.html" class="nav-link">
+                    <span class="nav-icon">💊</span>
+                    My Medicines
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reminders.html" class="nav-link">
+                    <span class="nav-icon">⏰</span>
+                    Reminders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="history.html" class="nav-link">
+                    <span class="nav-icon">📋</span>
+                    History
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link active">
+                    <span class="nav-icon">📈</span>
+                    Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="profile.html" class="nav-link">
+                    <span class="nav-icon">👤</span>
+                    Health Profile
+                </a>
+            </li>
+        </ul>
+        <div class="user-profile sidebar-relative">
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <div class="user-details">
+                    <h5>John Doe</h5>
+                    <p>john@example.com</p>
+                </div>
+            </div>
+            <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <div class="breadcrumb"><strong>Reports</strong> / Analytics</div>
+            </div>
+            <div class="header-right">
+                <select id="rangeSelect" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #e0e0e0; background: #f5f7fa;">
+                    <option value="30">Last 30 Days</option>
+                    <option value="90">Last 3 Months</option>
+                    <option value="180">Last 6 Months</option>
+                    <option value="365">Last Year</option>
+                </select>
+                <div class="header-icons">
+                    <button class="icon-btn" onclick="downloadReport()">📥</button>
+                    <button class="icon-btn" onclick="alert('Settings clicked')">⚙️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            <div class="page-header">
+                <h1>Health Analytics 📈</h1>
+                <p>Detailed insights about your medication compliance and health patterns</p>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-label">Compliance Rate</div>
+                    <div class="stat-value" id="statCompliance">-</div>
+                    <div class="stat-trend" id="statComplianceLabel">&nbsp;</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">📌</div>
+                    <div class="stat-label">Total Doses</div>
+                    <div class="stat-value" id="statTotal">-</div>
+                    <div class="stat-trend" id="statRangeLabel">&nbsp;</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon">⏹️</div>
+                    <div class="stat-label">Missed Doses</div>
+                    <div class="stat-value" id="statMissed">-</div>
+                    <div class="stat-trend" id="statMissedPct">&nbsp;</div>
+                </div>
+            </div>
+
+            <!-- COMPLIANCE CHART -->
+            <div class="chart-container">
+                <h3 class="chart-title">📊 Compliance Trend</h3>
+                <div id="trendChart" style="height: 250px; display: flex; align-items: flex-end; justify-content: space-around; gap: 15px; padding: 30px 0; border-bottom: 1px solid #e0e0e0;">
+                    <!-- bars injected by JS -->
+                </div>
+            </div>
+
+            <!-- MEDICINE WISE REPORT -->
+            <div class="table-container" style="margin-top: 30px;">
+                <div class="table-header">
+                    <h2 class="table-title">Medicine-wise Compliance</h2>
+                </div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Total Doses</th>
+                        <th>Compliance %</th>
+                    </tr>
+                    </thead>
+                    <tbody id="medicineTableBody">
+                    <tr><td colspan="3">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- RECOMMENDATIONS -->
+            <div class="chart-container">
+                <h3 class="chart-title">💡 Health Recommendations</h3>
+                <div id="recommendations" style="padding: 20px 0;">
+                    <!-- injected by JS -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    let currentReport = null;
+
+    // Group daily compliance-rate entries into monthly buckets (simple average per month)
+    function aggregateByMonth(trend) {
+        const buckets = {};
+        trend.forEach(day => {
+            const monthKey = day.date.slice(0, 7); // "YYYY-MM"
+            if (!buckets[monthKey]) buckets[monthKey] = [];
+            buckets[monthKey].push(day.complianceRate);
+        });
+
+        return Object.entries(buckets)
+            .sort(([a], [b]) => (a > b ? 1 : -1))
+            .map(([monthKey, rates]) => {
+                const avg = Math.round(rates.reduce((a, b) => a + b, 0) / rates.length);
+                const label = new Date(monthKey + "-01").toLocaleDateString("en-US", { month: "short" });
+                return { label, rate: avg };
+            });
+    }
+
+    function renderTrendChart(trend) {
+        const chart = document.getElementById("trendChart");
+        const monthly = aggregateByMonth(trend);
+
+        if (monthly.length === 0) {
+            chart.innerHTML = '<p style="color:#888;">No dose history in this period yet.</p>';
+            return;
+        }
+
+        chart.innerHTML = monthly.map(m => {
+            const heightPx = Math.max(20, Math.round((m.rate / 100) * 210));
+            return `
+                    <div style="display: flex; flex-direction: column; align-items: center; flex: 1;">
+                        <div style="width: 100%; height: ${heightPx}px; background: linear-gradient(135deg, #1976d2, #1565c0); border-radius: 8px;"></div>
+                        <div style="margin-top: 10px; font-size: 12px; color: #666;">${m.label}<br>${m.rate}%</div>
+                    </div>
+                `;
+        }).join("");
+    }
+
+    function renderMedicineTable(breakdown) {
+        const tbody = document.getElementById("medicineTableBody");
+
+        if (breakdown.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3">No medicine data yet.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = breakdown.map(m => {
+            const color = m.complianceRate >= 95 ? "#27ae60" : m.complianceRate >= 85 ? "#f39c12" : "#e74c3c";
+            return `
+                    <tr>
+                        <td><strong>${m.name}</strong></td>
+                        <td>${m.totalDoses}</td>
+                        <td><span style="color: ${color}; font-weight: 600;">${m.complianceRate}%</span></td>
+                    </tr>
+                `;
+        }).join("");
+    }
+
+    function renderRecommendations(report) {
+        const container = document.getElementById("recommendations");
+        let html = "";
+
+        if (report.overallRate >= 90) {
+            html += `<div style="padding: 15px; background: #d4edda; border-left: 4px solid #27ae60; border-radius: 8px; margin-bottom: 10px;">
+                    <strong style="color: #27ae60;">✓ Excellent Compliance</strong> - You're doing a great job! Keep maintaining your medicine schedule.
+                </div>`;
+        } else if (report.overallRate >= 70) {
+            html += `<div style="padding: 15px; background: #fff3cd; border-left: 4px solid #f39c12; border-radius: 8px; margin-bottom: 10px;">
+                    <strong style="color: #f39c12;">⚠️ Room for Improvement</strong> - Your compliance rate is ${report.overallRate}%. Try setting more reminders.
+                </div>`;
+        } else if (report.medicineBreakdown.length > 0) {
+            html += `<div style="padding: 15px; background: #f8d7da; border-left: 4px solid #e74c3c; border-radius: 8px; margin-bottom: 10px;">
+                    <strong style="color: #e74c3c;">⚠️ Low Compliance</strong> - Your compliance rate is ${report.overallRate}%. Consider talking to your doctor about an easier schedule.
+                </div>`;
+        }
+
+        const worst = [...report.medicineBreakdown].sort((a, b) => a.complianceRate - b.complianceRate)[0];
+        if (worst && worst.complianceRate < 90) {
+            html += `<div style="padding: 15px; background: #fff3cd; border-left: 4px solid #f39c12; border-radius: 8px; margin-bottom: 10px;">
+                    <strong style="color: #f39c12;">⚠️ Improve ${worst.name} Schedule</strong> - This medicine has the lowest compliance rate (${worst.complianceRate}%). Consider setting an extra reminder.
+                </div>`;
+        }
+
+        html += `<div style="padding: 15px; background: #d1ecf1; border-left: 4px solid #0c5460; border-radius: 8px;">
+                <strong style="color: #0c5460;">ℹ️ Medication Review</strong> - Schedule a check-up with your doctor to review current medications.
+            </div>`;
+
+        container.innerHTML = html;
+    }
+
+    async function loadReport() {
+        const days = parseInt(document.getElementById("rangeSelect").value);
+        const report = await getComplianceReport(days);
+        if (!report) return;
+
+        currentReport = report;
+
+        const totalDoses = report.medicineBreakdown.reduce((sum, m) => sum + m.totalDoses, 0);
+        const missed = report.trend.length; // placeholder; refined below via history call
+
+        document.getElementById("statCompliance").textContent = report.overallRate + "%";
+        document.getElementById("statComplianceLabel").textContent = report.overallRate >= 90 ? "↑ Excellent" : report.overallRate >= 70 ? "→ Fair" : "↓ Needs work";
+        document.getElementById("statTotal").textContent = totalDoses;
+        document.getElementById("statRangeLabel").textContent = `Last ${days} days`;
+
+        renderTrendChart(report.trend);
+        renderMedicineTable(report.medicineBreakdown);
+        renderRecommendations(report);
+
+        // get exact missed-dose count from the history endpoint for the same range
+        const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+        const historyData = await getHistory(from);
+        if (historyData) {
+            document.getElementById("statMissed").textContent = historyData.missedDoses;
+            const pct = historyData.totalDoses > 0 ? Math.round((historyData.missedDoses / historyData.totalDoses) * 100) : 0;
+            document.getElementById("statMissedPct").textContent = `${pct}% of total`;
+        }
+    }
+
+    function downloadReport() {
+        if (!currentReport) {
+            alert("Report not loaded yet.");
+            return;
+        }
+        const rows = [["Medicine", "Total Doses", "Compliance %"]];
+        currentReport.medicineBreakdown.forEach(m => {
+            rows.push([m.name, m.totalDoses, m.complianceRate]);
+        });
+        const csv = rows.map(r => r.map(v => `"${v}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "compliance-report.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("rangeSelect").addEventListener("change", loadReport);
+
+    (async function init() {
+        await checkAuth();
+        loadReport();
+    })();
+</script>
+</body>
+</html>

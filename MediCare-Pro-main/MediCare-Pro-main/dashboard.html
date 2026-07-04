@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MediCare Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<div class="main-container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">💊 MediCare Pro</div>
+            <div class="logo-subtitle">v1.0</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link active">
+                    <span class="nav-icon">📊</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="medicines.html" class="nav-link">
+                    <span class="nav-icon">💊</span>
+                    My Medicines
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reminders.html" class="nav-link">
+                    <span class="nav-icon">⏰</span>
+                    Reminders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="history.html" class="nav-link">
+                    <span class="nav-icon">📋</span>
+                    History
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span class="nav-icon">📈</span>
+                    Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="profile.html" class="nav-link">
+                    <span class="nav-icon">👤</span>
+                    Health Profile
+                </a>
+            </li>
+        </ul>
+        <div class="user-profile sidebar-relative">
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <div class="user-details">
+                    <h5>John Doe</h5>
+                    <p>john@example.com</p>
+                </div>
+            </div>
+            <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <div class="breadcrumb"><strong>Dashboard</strong> / Overview</div>
+            </div>
+            <div class="header-right">
+                <input type="text" class="search-box" placeholder="Search medicines...">
+                <div class="header-icons">
+                    <button class="icon-btn theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark Mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="icon-btn notification-badge">
+                        🔔
+                        <span class="badge" id="notifBadge">0</span>
+                    </button>
+                    <button class="icon-btn" onclick="alert('Settings clicked')">⚙️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            <div class="page-header">
+                <h1 id="welcomeHeading">Welcome Back! 👋</h1>
+                <p>Here's your medicine overview for today</p>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">💊</div>
+                    <div class="stat-label">Active Medicines</div>
+                    <div class="stat-value" id="statActiveMedicines">-</div>
+                    <div class="stat-trend">&nbsp;</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-label">Taken Today</div>
+                    <div class="stat-value" id="statTakenToday">-</div>
+                    <div class="stat-trend" id="statTakenTrend">&nbsp;</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">⏰</div>
+                    <div class="stat-label">Pending Doses</div>
+                    <div class="stat-value" id="statPending">-</div>
+                    <div class="stat-trend">&nbsp;</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon">📌</div>
+                    <div class="stat-label">Missed Doses</div>
+                    <div class="stat-value" id="statMissed">-</div>
+                    <div class="stat-trend" id="statMissedTrend">&nbsp;</div>
+                </div>
+            </div>
+
+            <!-- TODAY'S SCHEDULE -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h2 class="table-title">Today's Medicine Schedule</h2>
+                    <div class="table-actions">
+                        <button class="btn-secondary">Today</button>
+                        <button class="btn-secondary">Week</button>
+                        <a href="add-medicine.html" class="btn-success">+ Add Medicine</a>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Dosage</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody">
+                    <tr><td colspan="5">Loading today's schedule...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- WEEKLY TREND -->
+            <div class="chart-container">
+                <h3 class="chart-title">📊 Compliance Trend (last 7 days)</h3>
+                <div id="trendChart" style="height: 200px; display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; padding: 20px 0;">
+                    <!-- bars injected by JS -->
+                </div>
+                <div id="trendLabels" style="display: flex; justify-content: space-around; margin-top: 10px; font-size: 12px; color: #888;">
+                    <!-- labels injected by JS -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    // ===== Theme toggle (unchanged) =====
+    function toggleTheme() {
+        const html = document.documentElement;
+        const themeIcon = document.querySelector('.theme-toggle-btn i');
+
+        if (html.getAttribute('data-theme') === 'dark') {
+            html.removeAttribute('data-theme');
+            themeIcon.className = 'fas fa-moon';
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.setAttribute('data-theme', 'dark');
+            themeIcon.className = 'fas fa-sun';
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    window.addEventListener('load', function() {
+        const savedTheme = localStorage.getItem('theme');
+        const themeIcon = document.querySelector('.theme-toggle-btn i');
+        if (savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            if (themeIcon) themeIcon.className = 'fas fa-sun';
+        }
+    });
+
+    // ===== Status badge helper =====
+    function statusBadge(status) {
+        if (status === "COMPLETED") return '<span class="status-badge status-completed">✓ Completed</span>';
+        if (status === "MISSED") return '<span class="status-badge status-missed">✗ Missed</span>';
+        return '<span class="status-badge status-pending">⏳ Pending</span>';
+    }
+
+    // ===== Mark a dose complete, then refresh the dashboard =====
+    async function handleMarkDone(doseLogId) {
+        const ok = await markMedicineTaken(doseLogId);
+        if (ok) loadDashboard();
+    }
+
+    // ===== Render today's schedule + stat cards =====
+    async function renderTodaySchedule() {
+        const data = await getTodaySchedule();
+        if (!data) return;
+
+        const { stats, logs } = data;
+
+        document.getElementById("statTakenToday").textContent = `${stats.completed}/${stats.total}`;
+        document.getElementById("statPending").textContent = stats.pending;
+        document.getElementById("statMissed").textContent = stats.missed;
+        document.getElementById("notifBadge").textContent = stats.pending;
+
+        const tbody = document.getElementById("scheduleTableBody");
+        if (logs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5">No medicines scheduled for today. <a href="add-medicine.html">Add one</a>?</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td>${log.medicine.name}</td>
+                    <td>${log.medicine.dosage}</td>
+                    <td>${formatTime(log.scheduledFor)}</td>
+                    <td>${statusBadge(log.status)}</td>
+                    <td>
+                        ${log.status === "PENDING"
+            ? `<button class="btn-secondary" onclick="handleMarkDone('${log.id}')">Mark Done</button>`
+            : `<button class="btn-secondary" disabled>View</button>`}
+                    </td>
+                </tr>
+            `).join("");
+    }
+
+    // ===== Render active medicine count =====
+    async function renderActiveMedicineCount() {
+        const medicines = await getMedicines();
+        document.getElementById("statActiveMedicines").textContent = medicines.length;
+    }
+
+    // ===== Render 7-day compliance trend chart =====
+    async function renderTrendChart() {
+        const report = await getComplianceReport(7);
+        if (!report) return;
+
+        const chart = document.getElementById("trendChart");
+        const labels = document.getElementById("trendLabels");
+
+        if (report.trend.length === 0) {
+            chart.innerHTML = '<p style="color:#888;">No dose history yet this week.</p>';
+            return;
+        }
+
+        chart.innerHTML = report.trend.map(day => {
+            const heightPx = Math.max(20, Math.round((day.complianceRate / 100) * 170));
+            return `<div style="width: 40px; height: ${heightPx}px; background: linear-gradient(135deg, #1976d2, #1565c0); border-radius: 5px; display: flex; align-items: flex-end; justify-content: center; color: white; font-weight: bold; font-size: 12px;">${day.complianceRate}%</div>`;
+        }).join("");
+
+        labels.innerHTML = report.trend.map(day => {
+            const d = new Date(day.date);
+            return `<span>${d.toLocaleDateString("en-US", { weekday: "short" })}</span>`;
+        }).join("");
+    }
+
+    // ===== Personalize welcome heading =====
+    function renderWelcome() {
+        const user = getCurrentUser();
+        if (user) {
+            document.getElementById("welcomeHeading").textContent = `Welcome Back, ${user.name.split(" ")[0]}! 👋`;
+        }
+    }
+
+    // ===== Load everything =====
+    async function loadDashboard() {
+        renderWelcome();
+        await Promise.all([
+            renderTodaySchedule(),
+            renderActiveMedicineCount(),
+            renderTrendChart()
+        ]);
+    }
+
+    // checkAuth first (redirects to login.html if not authenticated), then load data
+    (async function init() {
+        await checkAuth();
+        loadDashboard();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - MedTrack Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">💊 MedTrack Pro</div>
+            <div class="logo-subtitle">v1.0</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">📊</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="medicines.html" class="nav-link">
+                    <span class="nav-icon">💊</span>
+                    My Medicines
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reminders.html" class="nav-link">
+                    <span class="nav-icon">⏰</span>
+                    Reminders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="history.html" class="nav-link active">
+                    <span class="nav-icon">📋</span>
+                    History
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span class="nav-icon">📈</span>
+                    Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="profile.html" class="nav-link">
+                    <span class="nav-icon">👤</span>
+                    Health Profile
+                </a>
+            </li>
+        </ul>
+        <div class="user-profile sidebar-relative">
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <div class="user-details">
+                    <h5>John Doe</h5>
+                    <p>john@example.com</p>
+                </div>
+            </div>
+            <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <div class="breadcrumb"><strong>History</strong> / Dosage Log</div>
+            </div>
+            <div class="header-right">
+                <input type="date" class="search-box" style="width: auto;" id="historyDate">
+                <button class="btn-secondary" onclick="clearDateFilter()" style="margin-left:8px;">Clear</button>
+                <div class="header-icons">
+                    <button class="icon-btn">🔔</button>
+                    <button class="icon-btn" onclick="alert('Settings clicked')">⚙️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            <div class="page-header">
+                <h1>Dosage History 📋</h1>
+                <p>Track all your medicine intake records</p>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">💊</div>
+                    <div class="stat-label">Total Doses</div>
+                    <div class="stat-value" id="statTotal">-</div>
+                    <div class="stat-trend" id="statRange">&nbsp;</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-label">Compliance Rate</div>
+                    <div class="stat-value" id="statCompliance">-</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon">⏹️</div>
+                    <div class="stat-label">Missed Doses</div>
+                    <div class="stat-value" id="statMissed">-</div>
+                </div>
+            </div>
+
+            <!-- HISTORY TABLE -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h2 class="table-title">Complete Dosage Log</h2>
+                    <div class="table-actions">
+                        <button class="btn-secondary" onclick="exportHistory()">📥 Export</button>
+                        <button class="btn-secondary" onclick="printHistory()">🖨️ Print</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Medicine</th>
+                        <th>Dosage</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                    <tr><td colspan="5">Loading history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    let currentLogs = [];
+
+    function statusBadge(status) {
+        if (status === "COMPLETED") return '<span class="status-badge status-completed">✓ Completed</span>';
+        if (status === "MISSED") return '<span class="status-badge status-missed">✕ Missed</span>';
+        return '<span class="status-badge status-pending">⏳ Pending</span>';
+    }
+
+    function renderHistory(data) {
+        document.getElementById("statTotal").textContent = data.totalDoses;
+        document.getElementById("statCompliance").textContent = data.complianceRate + "%";
+        document.getElementById("statMissed").textContent = data.missedDoses;
+
+        currentLogs = data.logs;
+        const tbody = document.getElementById("historyTableBody");
+
+        if (data.logs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5">No dose history for this period.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = data.logs.map(log => `
+                <tr>
+                    <td>${formatDate(log.scheduledFor)}</td>
+                    <td>${formatTime(log.scheduledFor)}</td>
+                    <td>${log.medicine.name}</td>
+                    <td>${log.medicine.dosage}</td>
+                    <td>${statusBadge(log.status)}</td>
+                </tr>
+            `).join("");
+    }
+
+    async function loadHistory() {
+        const dateInput = document.getElementById("historyDate").value;
+
+        let from, to;
+        if (dateInput) {
+            // filter to just the selected day
+            from = `${dateInput}T00:00:00`;
+            to = `${dateInput}T23:59:59`;
+            document.getElementById("statRange").textContent = dateInput;
+        } else {
+            // default: current calendar month
+            const now = new Date();
+            from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+            to = new Date().toISOString();
+            document.getElementById("statRange").textContent = "This month";
+        }
+
+        const data = await getHistory(from, to);
+        if (data) renderHistory(data);
+    }
+
+    function clearDateFilter() {
+        document.getElementById("historyDate").value = "";
+        loadHistory();
+    }
+
+    document.getElementById("historyDate").addEventListener("change", loadHistory);
+
+    // simple CSV export of what's currently displayed
+    function exportHistory() {
+        if (currentLogs.length === 0) {
+            alert("No history to export.");
+            return;
+        }
+        const rows = [["Date", "Time", "Medicine", "Dosage", "Status"]];
+        currentLogs.forEach(log => {
+            rows.push([
+                formatDate(log.scheduledFor),
+                formatTime(log.scheduledFor),
+                log.medicine.name,
+                log.medicine.dosage,
+                log.status
+            ]);
+        });
+        const csv = rows.map(r => r.map(v => `"${v}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "dosage-history.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function printHistory() {
+        window.print();
+    }
+
+    (async function init() {
+        await checkAuth();
+        loadHistory();
+    })();
+</script>
+</body>
+</html>

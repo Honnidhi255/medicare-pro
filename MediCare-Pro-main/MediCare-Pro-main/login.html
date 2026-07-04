@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MedTrack Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="auth-container">
+    <div class="auth-box">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="font-size: 32px; margin-bottom: 5px;">💊 MedTrack Pro</h1>
+            <p class="subtitle">Medicine Reminder & Dosage Manager</p>
+        </div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 20px;">
+                <label style="display: flex; align-items: center; font-weight: 400;">
+                    <input type="checkbox" style="width: auto; margin-right: 5px;"> Remember me
+                </label>
+                <a href="#" style="color: #1976d2; text-decoration: none;">Forgot Password?</a>
+            </div>
+            <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+        <p>Don't have an account? <a href="register.html">Register here</a></p>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script>
+    // form submit (not just button click) so pressing Enter also works
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        login();
+    });
+</script>
+</body>
+</html>

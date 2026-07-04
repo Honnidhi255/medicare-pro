@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Medicine - MedTrack Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">💊 MedTrack Pro</div>
+            <div class="logo-subtitle">v1.0</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">📊</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="medicines.html" class="nav-link active">
+                    <span class="nav-icon">💊</span>
+                    My Medicines
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reminders.html" class="nav-link">
+                    <span class="nav-icon">⏰</span>
+                    Reminders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="history.html" class="nav-link">
+                    <span class="nav-icon">📋</span>
+                    History
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span class="nav-icon">📈</span>
+                    Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="profile.html" class="nav-link">
+                    <span class="nav-icon">👤</span>
+                    Health Profile
+                </a>
+            </li>
+        </ul>
+        <div class="user-profile sidebar-relative">
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <div class="user-details">
+                    <h5>John Doe</h5>
+                    <p>john@example.com</p>
+                </div>
+            </div>
+            <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <div class="breadcrumb"><strong>Add Medicine</strong> / New Entry</div>
+            </div>
+            <div class="header-right">
+                <div class="header-icons">
+                    <button class="icon-btn">🔔</button>
+                    <button class="icon-btn" onclick="alert('Settings clicked')">⚙️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            <div class="page-header">
+                <h1>Add New Medicine 💊</h1>
+                <p>Fill in the details to add a new medicine to your inventory</p>
+            </div>
+
+            <!-- FORM -->
+            <div class="form-container">
+                <form id="addMedicineForm">
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="medicineName">Medicine Name *</label>
+                            <input type="text" id="medicineName" name="medicineName" placeholder="e.g., Aspirin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dosage">Dosage *</label>
+                            <input type="text" id="dosage" name="dosage" placeholder="e.g., 500mg" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="medicineType">Medicine Type *</label>
+                            <select id="medicineType" name="medicineType" required>
+                                <option value="">Select Type</option>
+                                <option value="tablet">Tablet</option>
+                                <option value="capsule">Capsule</option>
+                                <option value="syrup">Syrup</option>
+                                <option value="injection">Injection</option>
+                                <option value="cream">Cream</option>
+                                <option value="drops">Drops</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity">Quantity *</label>
+                            <input type="number" id="quantity" name="quantity" placeholder="Number of units" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="frequency">Frequency *</label>
+                            <select id="frequency" name="frequency" required>
+                                <option value="">Select Frequency</option>
+                                <option value="once">Once Daily</option>
+                                <option value="twice">Twice Daily</option>
+                                <option value="thrice">Thrice Daily</option>
+                                <option value="every12">Every 12 Hours</option>
+                                <option value="every8">Every 8 Hours</option>
+                                <option value="weekly">Once Weekly</option>
+                                <option value="asneed">As Needed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="startDate">Start Date *</label>
+                            <input type="date" id="startDate" name="startDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="endDate">End Date</label>
+                            <input type="date" id="endDate" name="endDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="time">First Dose Time *</label>
+                            <input type="time" id="time" name="time" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="reason">Reason for Medicine *</label>
+                        <input type="text" id="reason" name="reason" placeholder="e.g., Pain Relief, Blood Pressure Control" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="sideEffects">Known Side Effects</label>
+                        <textarea id="sideEffects" name="sideEffects" placeholder="List any known side effects..."></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="notes">Additional Notes</label>
+                        <textarea id="notes" name="notes" placeholder="Any other important information..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-large btn-primary">Add Medicine</button>
+                        <button type="button" class="btn-large btn-secondary" onclick="history.back()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    checkAuth();
+</script>
+</body>
+</html>

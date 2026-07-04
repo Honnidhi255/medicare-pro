@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Profile - MedTrack Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">💊 MedTrack Pro</div>
+            <div class="logo-subtitle">v1.0</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon">📊</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="medicines.html" class="nav-link">
+                    <span class="nav-icon">💊</span>
+                    My Medicines
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reminders.html" class="nav-link">
+                    <span class="nav-icon">⏰</span>
+                    Reminders
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="history.html" class="nav-link">
+                    <span class="nav-icon">📋</span>
+                    History
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="reports.html" class="nav-link">
+                    <span class="nav-icon">📈</span>
+                    Reports
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="profile.html" class="nav-link active">
+                    <span class="nav-icon">👤</span>
+                    Health Profile
+                </a>
+            </li>
+        </ul>
+        <div class="user-profile sidebar-relative">
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <div class="user-details">
+                    <h5>John Doe</h5>
+                    <p>john@example.com</p>
+                </div>
+            </div>
+            <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <div class="breadcrumb"><strong>Health Profile</strong> / Personal Information</div>
+            </div>
+            <div class="header-right">
+                <div class="header-icons">
+                    <button class="icon-btn">🔔</button>
+                    <button class="icon-btn" onclick="alert('Settings clicked')">⚙️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            <div class="page-header">
+                <h1>Health Profile 👤</h1>
+                <p>Manage your personal health information</p>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">👤</div>
+                    <div class="stat-label">Height</div>
+                    <div class="stat-value" id="statHeight">-</div>
+                    <div class="stat-trend">cm</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">⚕️</div>
+                    <div class="stat-label">Blood Type</div>
+                    <div class="stat-value" id="statBloodType">-</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">📏</div>
+                    <div class="stat-label">BMI</div>
+                    <div class="stat-value" id="statBmi">-</div>
+                    <div class="stat-trend" id="statBmiLabel">&nbsp;</div>
+                </div>
+            </div>
+
+            <!-- PERSONAL INFORMATION (name/email are real; rest is not saved yet) -->
+            <div class="form-container">
+                <h3 style="margin-bottom: 20px; color: #2c3e50; font-size: 18px;">Personal Information</h3>
+                <p style="color:#888; font-size:13px; margin-bottom:15px;">
+                    Name and email come from your account. Phone, date of birth, and address
+                    aren't saved to the server yet — ask your developer to add these fields
+                    if you need them stored.
+                </p>
+                <form id="profileForm">
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" disabled>
+                        </div>
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" placeholder="+1 (555) 123-4567">
+                        </div>
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="dob">Date of Birth</label>
+                            <input type="date" id="dob">
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender">
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" placeholder="123 Main Street, City, State">
+                    </div>
+                </form>
+            </div>
+
+            <!-- HEALTH INFORMATION (fully wired to backend) -->
+            <div class="form-container">
+                <h3 style="margin-bottom: 20px; color: #2c3e50; font-size: 18px;">Health Information</h3>
+                <form id="healthForm">
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="bloodType">Blood Type</label>
+                            <select id="bloodType">
+                                <option value="">Select</option>
+                                <option>A+</option>
+                                <option>A-</option>
+                                <option>B+</option>
+                                <option>B-</option>
+                                <option>AB+</option>
+                                <option>AB-</option>
+                                <option>O+</option>
+                                <option>O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bmi">BMI (auto-calculated)</label>
+                            <input type="number" id="bmi" disabled>
+                        </div>
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="height">Height (cm)</label>
+                            <input type="number" id="height" placeholder="175">
+                        </div>
+                        <div class="form-group">
+                            <label for="weight">Weight (kg)</label>
+                            <input type="number" id="weight" placeholder="75">
+                        </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="allergies">Known Allergies</label>
+                        <textarea id="allergies" placeholder="List any known allergies (e.g., Penicillin, Peanuts)"></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="conditions">Medical Conditions</label>
+                        <textarea id="conditions" placeholder="List any existing medical conditions"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-large btn-primary" style="width: 200px; margin: 20px 0;">Update Health Info</button>
+                </form>
+            </div>
+
+            <!-- EMERGENCY CONTACT (schema supports ONE contact currently) -->
+            <div class="form-container">
+                <h3 style="margin-bottom: 20px; color: #2c3e50; font-size: 18px;">Emergency Contact</h3>
+                <p style="color:#888; font-size:13px; margin-bottom:15px;">
+                    Currently supports one emergency contact. Let your developer know if you need multiple.
+                </p>
+                <form id="emergencyForm">
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="emergencyName">Contact Name</label>
+                            <input type="text" id="emergencyName" placeholder="Sarah Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="emergencyPhone">Phone</label>
+                            <input type="tel" id="emergencyPhone" placeholder="+1 (555) 987-6543">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-large btn-primary" style="width: 200px; margin: 10px 0;">Save Contact</button>
+                </form>
+            </div>
+
+            <!-- ACCOUNT SETTINGS (cosmetic only, not wired to backend) -->
+            <div class="form-container">
+                <h3 style="margin-bottom: 20px; color: #2c3e50; font-size: 18px;">Account Settings</h3>
+                <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <label style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <input type="checkbox" checked style="width: auto; margin-right: 10px;"> Enable Notifications
+                        </label>
+                        <label style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <input type="checkbox" checked style="width: auto; margin-right: 10px;"> Email Reminders
+                        </label>
+                        <label style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <input type="checkbox" checked style="width: auto; margin-right: 10px;"> SMS Alerts
+                        </label>
+                        <label style="display: flex; align-items: center;">
+                            <input type="checkbox" style="width: auto; margin-right: 10px;"> Share Data with Doctor
+                        </label>
+                    </div>
+                    <div style="flex: 1; min-width: 250px;">
+                        <button class="btn-secondary" style="width: 100%; margin-bottom: 10px;">Change Password</button>
+                        <button class="btn-secondary" style="width: 100%; margin-bottom: 10px;">Two-Factor Authentication</button>
+                        <button class="btn-danger" style="width: 100%;">Delete Account</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+    function calculateBmi(heightCm, weightKg) {
+        if (!heightCm || !weightKg) return null;
+        const heightM = heightCm / 100;
+        return +(weightKg / (heightM * heightM)).toFixed(1);
+    }
+
+    function bmiLabel(bmi) {
+        if (bmi === null) return "";
+        if (bmi < 18.5) return "Underweight";
+        if (bmi < 25) return "Normal";
+        if (bmi < 30) return "Overweight";
+        return "Obese";
+    }
+
+    function refreshBmiDisplay() {
+        const height = parseFloat(document.getElementById("height").value);
+        const weight = parseFloat(document.getElementById("weight").value);
+        const bmi = calculateBmi(height, weight);
+
+        document.getElementById("bmi").value = bmi ?? "";
+        document.getElementById("statHeight").textContent = height || "-";
+        document.getElementById("statBmi").textContent = bmi ?? "-";
+        document.getElementById("statBmiLabel").textContent = bmiLabel(bmi);
+    }
+
+    function populatePersonalInfo() {
+        const user = getCurrentUser();
+        if (!user) return;
+        const nameParts = user.name.split(" ");
+        document.getElementById("firstName").value = nameParts[0] || "";
+        document.getElementById("lastName").value = nameParts.slice(1).join(" ") || "";
+        document.getElementById("email").value = user.email || "";
+    }
+
+    async function loadProfile() {
+        populatePersonalInfo();
+
+        const profile = await getHealthProfile();
+        if (profile) {
+            document.getElementById("bloodType").value = profile.bloodType || "";
+            document.getElementById("height").value = profile.height || "";
+            document.getElementById("weight").value = profile.weight || "";
+            document.getElementById("allergies").value = profile.allergies || "";
+            document.getElementById("conditions").value = profile.medicalConditions || "";
+            document.getElementById("emergencyName").value = profile.emergencyContactName || "";
+            document.getElementById("emergencyPhone").value = profile.emergencyContactPhone || "";
+
+            document.getElementById("statBloodType").textContent = profile.bloodType || "-";
+            refreshBmiDisplay();
+        }
+    }
+
+    document.getElementById("height").addEventListener("input", refreshBmiDisplay);
+    document.getElementById("weight").addEventListener("input", refreshBmiDisplay);
+
+    document.getElementById("healthForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        await saveHealthProfile({
+            bloodType: document.getElementById("bloodType").value,
+            height: parseFloat(document.getElementById("height").value) || null,
+            weight: parseFloat(document.getElementById("weight").value) || null,
+            allergies: document.getElementById("allergies").value,
+            medicalConditions: document.getElementById("conditions").value
+        });
+        loadProfile();
+    });
+
+    document.getElementById("emergencyForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        await saveHealthProfile({
+            emergencyContactName: document.getElementById("emergencyName").value,
+            emergencyContactPhone: document.getElementById("emergencyPhone").value
+        });
+        alert("Emergency contact saved!");
+    });
+
+    (async function init() {
+        await checkAuth();
+        loadProfile();
+    })();
+</script>
+</body>
+</html>
